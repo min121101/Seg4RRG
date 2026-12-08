@@ -142,3 +142,6 @@ result
 *.h5
 *.pt
 *.pth
+
+!/data/kiut/symptom_f.h5
+!/data/kiut/iu_symptom_pro.h5

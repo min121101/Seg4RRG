@@ -1,14 +1,16 @@
-# KiUT 预计算特征
+# Precomputed symptom features
 
-本目录保存 Seg4RRG 数据加载器直接使用的三个 HDF5 文件。节点顺序和 18 × 512 的症状嵌入一致。
+The loader multiplies each of the 18 symptom embeddings by the corresponding probability for the current case. Preserve the same symptom order in both files.
 
-| 文件 | 来源 | 键与形状 |
+| File | Contents | Availability |
 | --- | --- | --- |
-| symptom_f.h5 | KiUT_Code/symptom_f.h5 | feature_embedding，18 × 512 |
-| symptom_pro.h5 | KiUT_Code/symptom_pro.h5 | 276,778 个 MIMIC-CXR 图像文件名，每项 1 × 18 |
-| iu_symptom_pro.h5 | IJCAI2024/iu_symptom_pro.h5，KiUT 的 IU-Xray loader 引用的同名配套文件 | 2,955 个 IU-Xray study ID，每项 1 × 18 |
+| `symptom_f.h5` | One shared float32 embedding array with key `feature_embedding` and shape `(18, 512)` | Included |
+| `iu_symptom_pro.h5` | One float32 probability vector of shape `(1, 18)` per IU-Xray study, covering 2,955 study IDs | Included |
+| `symptom_pro.h5` | One float32 probability vector of shape `(1, 18)` per MIMIC-CXR image, keyed by filename | Supply locally under the [PhysioNet access terms](https://physionet.org/about/publish/) |
 
-从项目根目录运行时，加载器自动按数据集选择文件。离线概率与具体病例绑定，新图像需要另行生成相同类别顺序的概率。普通 Git 提交忽略 HDF5。在另一份 checkout 中，可运行以下命令从已有特征目录复制并校验这三个文件。在其他位置保存特征时，可通过 --probabilities 和 --embeddings 显式指定路径。
+These files follow the symptom representation used in [KiUT (Huang et al., CVPR 2023)](https://openaccess.thecvf.com/content/CVPR2023/html/Huang_KiUT_Knowledge-Injected_U-Transformer_for_Radiology_Report_Generation_CVPR_2023_paper.html). The IU-Xray file contains predicted probabilities. Obtain the [Indiana University images and reports from Open-i](https://openi.nlm.nih.gov/faq).
+
+The default feature directory is `data/kiut/`. To use another location, set `--embeddings` and `--probabilities`. New images require their own probability vectors. To import and verify an existing local set of the three feature files, run the following command from the repository root.
 
 ```shell
 python tools/import_kiut_features.py --kiut-dir /path/to/KiUT_Code --iu-file /path/to/iu_symptom_pro.h5
